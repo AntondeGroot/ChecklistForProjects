@@ -435,6 +435,12 @@ On a personal repo, only you and collaborators you invited can merge. Anyone els
 | Security critical/high  | 0      |
 | Formatting violations   | 0      |
 
+### Social preview (once the style is settled)
+
+- [ ] Once the app's look has settled, give the repo a social preview: the 1280×640 image a shared link to the repo shows in chats and on social media. Write it for **players, not developers** — the name, one plain line saying what it is, at most three tags a player decides on (player count, variants, "Phone & desktop") and real screenshots; never the language, framework, server or hosting. The `social-preview` skill has the details.
+- [ ] Generate it, don't draw it: an HTML template next to the PNG, rendered by the existing screenshot generator from the screenshots it just took. Add the PNG to the same regenerate-and-diff check as the other generated images, and check any count it claims ("15 sheet variants") against the code.
+- [ ] Upload it by hand under **Settings → General → Social preview** — there is no API — and again after every change to it.
+
 ### Pre-commit hooks
 
 - [ ] `npm install --save-dev husky` and `npx husky init`
