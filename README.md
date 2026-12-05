@@ -108,6 +108,23 @@ ESLint does not read your stylesheets — nothing lints CSS/SCSS until you add S
   - **When content no longer fits a phone, scroll or follow, don't shrink.** A game board that must keep 44 px tiles may be bigger than the screen: let it scroll, or add a camera that follows the player, rather than scaling below the minimum to fit.
   - **Scaled pixel art rounds up, not down.** A crisp scale covers a whole number of device pixels per art pixel, so the smallest crisp scale at or above 44 px is the floor (e.g. 16 px art becomes 48 px), never the largest one below it.
 
+### Animation
+
+- [ ] **Never read layout inside a `requestAnimationFrame` loop.** `clientWidth`, `offsetHeight`, `getBoundingClientRect()` and `getComputedStyle()` make the browser lay out the page *right now* if anything changed since the last frame — a "forced layout". In a frame where the app has just rendered new data, that is the whole page, inside your animation's frame. Measure once and keep the value up to date with a `ResizeObserver`; the loop only reads the stored number.
+  ```ts
+  // Kept up to date off the frame loop: reading clientWidth per frame would force a layout.
+  private size = { width: 0, height: 0 };
+  // in the constructor (an effect, so it is torn down with the component):
+  const observer = new ResizeObserver(([entry]) => (this.size = entry.contentRect));
+  observer.observe(canvas);
+  ```
+- [ ] **Start a time-based animation on the first frame that draws it, not when its data arrives.** An animation that places things by the clock ("how far along at time *t*") jumps forward by however long the first frame takes. And the first frame after a server push is the heaviest one: the app is rendering the new state at the same moment. Note the start when the animation is queued, and at its first `requestAnimationFrame` callback move the start time to that frame's timestamp. Motion that runs together — a moving piece and its trail — must be held back by the same rule, so they stay aligned; every `requestAnimationFrame` callback of one frame gets the same timestamp, which makes that easy.
+- [ ] **Measure before blaming threads.** A web worker can't touch the DOM, so it rarely fixes UI stutter. Record it instead:
+  - In the page, a `requestAnimationFrame` loop that logs frame gaps.
+  - A `PerformanceObserver` on `long-animation-frame`: its entries name the scripts that ran in a slow frame, and how much of each was `forcedStyleAndLayoutDuration`.
+  - Run it in Playwright with the CPU slowed to resemble a phone (`Emulation.setCPUThrottlingRate` over CDP, ×4–×6), and against a **production** build: Angular's development mode runs change detection twice and drops frames that production never does.
+- [ ] **Move animated elements with `transform`, not `left`/`top`.** `transform` is composited without a new layout; `left`/`top` lay out the page again every frame. Only worth changing when a measurement shows layout in the frame.
+
 ### Testing
 
 - [ ] Minimum coverage thresholds (in Vitest / Jest config):
