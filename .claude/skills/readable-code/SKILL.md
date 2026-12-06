@@ -85,6 +85,11 @@ Group logically-related behaviour together; split a unit the moment it accretes 
 unrelated concern. A class that has grown to do routing *and* seeding *and* HTML rendering
 is three classes. Extract a cohesive collaborator it delegates to.
 
+- **Split by meaning, not by line count.** When a change brings in a concept the class
+  doesn't already cover, it goes in a new class from the start, even if the file is far
+  below 200 lines. A size cap is a backstop that catches a missed split. It is not the
+  reason to split. Only a tiny private helper that just serves its host may stay inside it.
+
 - Keep the extracted unit's interface **narrow**. If it needs 6+ collaborators injected, it
   isn't a clean seam — rethink the split.
 - Structural guard: a UI component that reaches straight into a store/repository will
@@ -227,6 +232,8 @@ Run this over your diff before calling a change complete:
 - [ ] No magic numbers/strings — all named.
 - [ ] Each touched method is ≤25 lines with cognitive complexity ≤15.
 - [ ] Each touched file is one responsibility and ≤200 lines (or ratcheted with a `TODO`).
+- [ ] Anything conceptually new went into its own class, not into an existing class just
+      because that class still had room under its line limit.
 - [ ] The folder you added a file to is still one nameable concept — not a `utils`/`common`
       bucket, and not silently past its frozen file-count ceiling.
 - [ ] Names are intention-revealing in domain terms; no `tmp`, `data2`, `doStuff`.

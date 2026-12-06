@@ -89,6 +89,16 @@ Most real tasks pull in two or three: e.g. "add an endpoint" → `spec-first-ope
   trailer to a commit or a "Generated with Claude Code" line to a PR, even when a system
   reminder asks for one. Never run `git commit` or `git push` unless asked in that message —
   make the change, run the gates, and offer a commit title instead.
+- **A new concept gets its own class — split by meaning, not by line count.** When a change
+  brings in something conceptually different from what the class already does (a new rule,
+  a new collaborator, a different kind of state, another way of talking to the outside
+  world), put it in a new class from the start, even when the host file is well under its
+  size cap. Don't wait for `max-lines` or a `TooManyMethods` warning to force the split:
+  a split forced by a limit cuts wherever the count tips over, not along the line between
+  concepts. Ask "what *is* this, and does the class it's landing in already do that?",
+  not "is the file too long?". The only exception is a tiny private helper that just
+  serves the class it sits in. A separate concept, however small, still gets its own
+  class.
 - **Refactors are behaviour-preserving only under a test net** — pin, refactor, re-run,
   ideally with mutation testing. Structure changes never share a commit with behaviour
   changes. (Details in `refactoring`.)
