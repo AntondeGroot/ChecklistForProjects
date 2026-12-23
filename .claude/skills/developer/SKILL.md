@@ -35,6 +35,7 @@ areas below, load that skill and follow it.
 | Restructuring existing code without changing behaviour (extract, split a god class, kill duplication, introduce a seam) | **`refactoring`** |
 | Writing, adding, or generating tests | **`incremental-tests`** — show **one test at a time** so it's actually read |
 | Adding or tightening a lint / coverage / static-analysis / architecture gate | **`ratchet-quality-gates`** |
+| Fixing Error Prone / NullAway / javac lint warnings in a BKWI services-sas project | **`bkwi-error-prone`** |
 | Editing an OpenAPI spec, codegen, or debugging a generated type | **`spec-first-openapi`** |
 | Making or changing a repo's social preview (the image a shared link shows) | **`social-preview`** |
 | Closing out a session — turning corrections and rework into skill edits | **`reflection`** |
