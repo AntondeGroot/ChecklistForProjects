@@ -437,6 +437,13 @@ On a personal repo, only you and collaborators you invited can merge. Anyone els
 - [ ] Static analysis violations (Checkstyle, SpotBugs, PMD)
 - [ ] Architectural violations (ArchUnit for Java; `eslint-plugin-boundaries` for Angular/TS)
 - [ ] Vulnerable dependencies (`npm audit`, OWASP Dependency-Check) — **do not run OWASP on pull requests**. Move it to a dedicated `security.yml` workflow that triggers on push to `main` and on a weekly schedule (e.g. every Monday at 06:00 UTC: `cron: '0 6 * * 1'`). Running it on PRs causes a red cross whenever a CVE exists for which no patched version is yet available, blocking unrelated work. The weekly run keeps findings visible without polluting the PR pipeline. Supply an NVD API key via `${env.NVD_API_KEY}` (free at nvd.nist.gov/developers/request-an-api-key); without it the NVD database update takes 20–30 minutes per run.
+- [ ] **Open an issue, assigned to you, when the security scan fails and there is a fix.** A red scheduled run blocks nothing and is easy to miss: one project's audit was red for at least five weeks unnoticed. An issue shows up under your assigned issues; limiting it to findings with a fix means each issue is something you can act on.
+  - **npm** reports whether a fix exists. Count the high and critical findings that have one, and only open the issue when the count is above 0:
+    ```bash
+    npm audit --json | jq '[.vulnerabilities[] | select((.severity == "high" or .severity == "critical") and .fixAvailable != false)] | length'
+    ```
+  - **OWASP Dependency-Check** does not report whether a fix exists, so open the issue on any failure of that job. If there is no fixed version yet, add a suppression with a reason and an `until` date, so the finding comes back by itself.
+  - Create it with `gh issue create --assignee <you>` in a step or job with `if: failure()` and `permissions: issues: write`. First check with `gh issue list --state open` that the previous one isn't still open, or you get a new issue every week.
 - [ ] OpenAPI spec lint errors (Redocly `struct`/keyword rules, run before the codegen build — see the OpenAPI section)
 - [ ] Generated-code diffs (re-run generator in CI and fail if output differs from committed files)
 
