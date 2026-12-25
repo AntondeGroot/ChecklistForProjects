@@ -141,6 +141,14 @@ ESLint does not read your stylesheets — nothing lints CSS/SCSS until you add S
 ### i18n
 
 - [ ] Cache-bust translation JSON files: append `?v=${Date.now()}` in `HttpLoaderFactory.getTranslation()`
+- [ ] **Turn off the browser's own translation once the app has its own languages.** Chrome and others offer to translate the whole page, and that includes what users typed: in one game, a player's name showed up translated. Set it in `index.html`:
+  ```html
+  <html lang="en" translate="no">
+    <head>
+      <meta name="google" content="notranslate" />
+  ```
+  - **If the app has only one language, don't block the whole page:** some users need that translation to read it. Put `translate="no"` on just the elements that show names and other user input.
+  - Do this in every app a user passes through. A name can be translated in the lobby even when the game itself blocks it.
 
 ### Security
 
